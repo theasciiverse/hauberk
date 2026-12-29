@@ -143,8 +143,9 @@ class Keep extends RoomArchitecture {
         break; // No change.
     }
 
-    if (xMax < xMin) xMax = xMin;
-    if (yMax < yMin) yMax = yMin;
+    // The upper bounds are exclusive.
+    if (xMax <= xMin) xMax = xMin + 1;
+    if (yMax <= yMin) yMax = yMin + 1;
 
     return Vec(rng.range(xMin, xMax), rng.range(yMin, yMax));
   }

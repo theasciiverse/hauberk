@@ -62,6 +62,10 @@ class Dungeon extends RoomArchitecture {
             yMax = height ~/ 2 - room.height;
         }
 
+        // The room may be too big for the region.
+        if (xMin >= xMax) continue;
+        if (yMin >= yMax) continue;
+
         // TODO: Instead of purely random, it would be good if it tried to
         // place rooms as far from other rooms as possible to maximize passage
         // length and more evenly distribute them.

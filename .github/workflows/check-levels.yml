@@ -14,6 +14,10 @@ permissions:
 
 jobs:
   check:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -32,11 +36,12 @@ jobs:
 
       - name: Build levels
         env:
-          SEEDS: "250"
+          SEEDS: "63"
+          PART: ${{ matrix.part }}
         run: |
           export HAUBERK_DATA_DIR="$RUNNER_TEMP/data"
           pids=()
-          for i in $(seq 0 $(($(nproc) - 1))); do
+          for i in $(seq $((PART * 4)) $((PART * 4 + 3))); do
             ./check_levels $((i * SEEDS)) "$SEEDS" > "levels-$i.txt" 2>&1 & pids+=($!)
           done
           status=0

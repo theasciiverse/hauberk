@@ -15,6 +15,8 @@ class Lake extends Architecture {
   }
 
   void _placeLake(Array2D<bool> lake) {
+    if (lake.width >= width || lake.height >= height) return;
+
     var x = rng.range(0, width - lake.width);
     var y = rng.range(0, height - lake.height);
 

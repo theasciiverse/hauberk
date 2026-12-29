@@ -2,10 +2,21 @@
 
 Hauberk is Bob Nystrom's browser roguelike (github.com/munificent/hauberk,
 MIT). This fork adds a build that runs in a text terminal, for the
-Asciiverse catalog. It is based on upstream master and follows it: no file
-of Hauberk's is changed, so upstream merges in cleanly.
+Asciiverse catalog. It is based on upstream master and follows it.
 
-Everything new is in `tty/`, a Dart package of its own:
+## Changed in Hauberk
+
+- **Levels that crashed the game** (`lib/src/content/stage/`: `dungeon.dart`,
+  `keep.dart`, `pit.dart`, `lake.dart`): a room, pit or lake as big as the part
+  of the level it was meant for left no place to choose from, and the game
+  ended with a RangeError. It now tries another one, or puts the first room of
+  a keep at the edge. Levels that built before are the same as before.
+  `tty/tool/check_levels.dart` builds thousands of levels, and
+  `.github/workflows/check-levels.yml` runs it on every change.
+
+## New
+
+The rest is in `tty/`, a Dart package of its own:
 
 - `tty/malison/`: malison 0.14.0 (Nystrom, MIT), imported unchanged, then
   adapted: the canvas terminals and their fonts are removed, and the

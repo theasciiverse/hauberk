@@ -77,8 +77,8 @@ class Pit extends Architecture {
   }
 
   Rect? _tryPlaceCave(Array2D<bool> cave, Rect bounds) {
-    if (bounds.width < cave.width) return null;
-    if (bounds.height < cave.height) return null;
+    if (bounds.width <= cave.width) return null;
+    if (bounds.height <= cave.height) return null;
 
     for (var j = 0; j < 200; j++) {
       var x = rng.range(bounds.left, bounds.right - cave.width);
