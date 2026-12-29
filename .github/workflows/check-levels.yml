@@ -1,0 +1,45 @@
+# Builds thousands of levels, at the game's size and behind the main menu's,
+# and fails if one crashes (tty/tool/check_levels.dart).
+
+name: check-levels
+
+on:
+  push:
+    branches: [asciiverse, level-check]
+    paths: ["lib/**", "tty/**", ".github/workflows/check-levels.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: "3.13.6"
+
+      - name: Build
+        working-directory: tty
+        run: |
+          dart pub get
+          dart analyze lib bin tool
+          dart compile exe tool/check_levels.dart -o ../check_levels
+
+      - name: Build levels
+        env:
+          SEEDS: "250"
+        run: |
+          export HAUBERK_DATA_DIR="$RUNNER_TEMP/data"
+          pids=()
+          for i in $(seq 0 $(($(nproc) - 1))); do
+            ./check_levels $((i * SEEDS)) "$SEEDS" > "levels-$i.txt" 2>&1 & pids+=($!)
+          done
+          status=0
+          for pid in "${pids[@]}"; do wait "$pid" || status=1; done
+          tail -n +1 levels-*.txt
+          exit $status
